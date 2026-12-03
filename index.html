@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gorongosa Tusklessness Genetics &amp; Evolution Lab</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #fafaf8;
+      color: #1e293b;
+      line-height: 1.45;
+      padding: 10px;
+    }
+    .shell {
+      max-width: 840px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 2px solid #1b4332;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .topbar {
+      background: #1b4332;
+      color: #ffffff;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .topbar h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.2px; }
+    .tabs { display: flex; gap: 6px; }
+    .tab-btn {
+      border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.12);
+      color: #ffffff;
+      padding: 5px 11px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #d97706;
+      border-color: #f59e0b;
+      color: #ffffff;
+    }
+    .intro-box {
+      background: #f8fafc;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      color: #334155;
+      line-height: 1.45;
+    }
+    .intro-box strong { color: #1b4332; }
+    .panel { padding: 12px 14px; display: none; }
+    .panel.active { display: block; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #f2f8f5;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1b4332;
+      flex-wrap: wrap;
+    }
+    .pill-btn {
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid #94a3b8;
+      background: #ffffff;
+      color: #1e293b;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .pill-btn.active {
+      background: #1b4332;
+      color: #ffffff;
+      border-color: #1b4332;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 12px;
+    }
+    @media (max-width: 650px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 10px;
+      background: #ffffff;
+    }
+    .card h2 {
+      font-size: 13px;
+      color: #1b4332;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 4px;
+    }
+    .punnett {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: center;
+    }
+    .punnett th, .punnett td {
+      border: 1px solid #94a3b8;
+      padding: 8px 6px;
+      vertical-align: middle;
+    }
+    .punnett th {
+      background: #f2f8f5;
+      color: #1b4332;
+      font-weight: 700;
+    }
+    .cell-tusked { background: #ecfdf5; color: #065f46; }
+    .cell-tuskless { background: #fef3c7; color: #92400e; }
+    .cell-lethal { background: #fee2e2; color: #991b1b; }
+    .geno { font-size: 14px; font-weight: 800; display: block; margin-bottom: 2px; }
+    .pheno { font-size: 11px; font-weight: 600; }
+    .stat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .stat-item {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 7px 9px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-item strong { color: #1b4332; }
+    .note-box {
+      margin-top: 8px;
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      border-radius: 5px;
+      padding: 7px 9px;
+      font-size: 11.5px;
+      color: #78350f;
+    }
+    .bar-row { margin-bottom: 10px; }
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+    .bar-track {
+      width: 100%;
+      height: 15px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+    .era-summary {
+      background: #f8fafc;
+      border-left: 4px solid #1b4332;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #334155;
+      border-radius: 4px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <div class="topbar">
+    <h1>Gorongosa Tusklessness Genetics &amp; Evolution Lab</h1>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('tabA', this)">Tab A: X-Linked Cross Simulator</button>
+      <button class="tab-btn" onclick="switchTab('tabB', this)">Tab B: Gorongosa Herd Eras</button>
+    </div>
+  </div>
+
+  <div class="intro-box">
+    <strong>About This Lab:</strong> In Gorongosa National Park, a dominant allele on the <strong>X chromosome (X<sup>T</sup>)</strong> prevents tusks from growing in females (<strong>X<sup>T</sup>X<sup>t</sup></strong>), while males inheriting <strong>X<sup>T</sup>Y</strong> die before birth because they lack a second X chromosome.<br/>
+    <strong>How to Use It:</strong> In <strong>Tab A</strong>, select the mother's genotype to inspect the four offspring outcomes and surviving calf ratios. In <strong>Tab B</strong>, click across the three historical eras (<strong>1972</strong>, <strong>1992</strong>, and <strong>2018</strong>) to compare herd data before, during, and after heavy ivory poaching.
+  </div>
+
+  <!-- TAB A -->
+  <div id="tabA" class="panel active">
+    <div class="controls">
+      <div class="ctrl-group">
+        <span>Select Mother:</span>
+        <button class="pill-btn" id="mom-tusked" onclick="setMother('tusked')">Tusked Female (X<sup>t</sup>X<sup>t</sup>)</button>
+        <button class="pill-btn active" id="mom-tuskless" onclick="setMother('tuskless')">Tuskless Female (X<sup>T</sup>X<sup>t</sup>)</button>
+      </div>
+      <div class="ctrl-group">
+        <span>Father (Only Surviving Male Type):</span>
+        <span style="background:#ffffff;border:1px solid #cbd5e1;padding:4px 8px;border-radius:4px;">Tusked Male (X<sup>t</sup>Y)</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Offspring Genetic Grid (4 Possible Outcomes)</h2>
+        <table class="punnett">
+          <thead>
+            <tr>
+              <th>Gametes</th>
+              <th>Father: X<sup>t</sup></th>
+              <th>Father: Y</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th id="gamete-m1">Mother: X<sup>T</sup></th>
+              <td id="c11" class="cell-tuskless"><span class="geno">X<sup>T</sup>X<sup>t</sup></span><span class="pheno">Tuskless Female (Survives)</span></td>
+              <td id="c12" class="cell-lethal"><span class="geno">X<sup>T</sup>Y</span><span class="pheno">Male Lethal (Dies Before Birth)</span></td>
+            </tr>
+            <tr>
+              <th id="gamete-m2">Mother: X<sup>t</sup></th>
+              <td id="c21" class="cell-tusked"><span class="geno">X<sup>t</sup>X<sup>t</sup></span><span class="pheno">Tusked Female (Survives)</span></td>
+              <td id="c22" class="cell-tusked"><span class="geno">X<sup>t</sup>Y</span><span class="pheno">Tusked Male (Survives)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Surviving Calves Summary</h2>
+        <div class="stat-list">
+          <div class="stat-item"><span>Surviving Daughters That Are Tuskless:</span><strong id="stat-dau">50% (1 of 2 females)</strong></div>
+          <div class="stat-item"><span>Surviving Sons That Are Tuskless:</span><strong id="stat-son">0% (0 of 1 surviving male)</strong></div>
+          <div class="stat-item"><span>Surviving Female-to-Male Calf Ratio:</span><strong id="stat-ratio">2 Females : 1 Male (67% Female)</strong></div>
+          <div class="stat-item"><span>Embryos Lost Before Birth:</span><strong id="stat-loss">25% overall (50% of male embryos)</strong></div>
+        </div>
+        <div class="note-box" id="cross-note">
+          <strong>Key Pattern:</strong> Half of surviving daughters inherit <strong>X<sup>T</sup></strong> and are tuskless, while all surviving sons inherit <strong>X<sup>t</sup></strong> and grow normal tusks.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB B -->
+  <div id="tabB" class="panel">
+    <div class="controls">
+      <div class="ctrl-group">
+        <span>Select Gorongosa Historical Era:</span>
+        <button class="pill-btn" id="era-1972" onclick="setEra('1972')">Pre-War (1972)</button>
+        <button class="pill-btn active" id="era-1992" onclick="setEra('1992')">End of Civil War (1992)</button>
+        <button class="pill-btn" id="era-2018" onclick="setEra('2018')">Post-War Recovery (2018)</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Gorongosa Elephant Trait &amp; Sex Data</h2>
+        <div class="bar-row">
+          <div class="bar-label"><span>Tuskless Adult Females</span><span id="era-fem">51.0%</span></div>
+          <div class="bar-track"><div id="bar-fem" class="bar-fill" style="width:51%;background:#d97706;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>Tuskless Adult Males</span><span id="era-male">0.0%</span></div>
+          <div class="bar-track"><div id="bar-male" class="bar-fill" style="width:0%;background:#0284c7;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>Total Herd Size Remaining</span><span id="era-pop">~250 elephants (90% killed)</span></div>
+          <div class="bar-track"><div id="bar-pop" class="bar-fill" style="width:10%;background:#dc2626;"></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Population Context</h2>
+        <div class="stat-list">
+          <div class="stat-item"><span>Ivory Poaching Intensity:</span><strong id="era-poach">Extreme (90% herd loss)</strong></div>
+          <div class="stat-item"><span>Adult Female-to-Male Ratio:</span><strong id="era-sex">3.2 Females : 1 Male</strong></div>
+        </div>
+        <div class="era-summary" id="era-note">
+          <strong>1992 End of Civil War:</strong> Following heavy ivory poaching that reduced the total herd by 90%, <strong>51.0%</strong> of surviving adult females were tuskless, while <strong>0.0%</strong> of adult males were tuskless.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function setMother(type) {
+    document.getElementById('mom-tusked').classList.toggle('active', type === 'tusked');
+    document.getElementById('mom-tuskless').classList.toggle('active', type === 'tuskless');
+
+    if (type === 'tuskless') {
+      document.getElementById('gamete-m1').innerHTML = 'Mother: X<sup>T</sup>';
+      document.getElementById('gamete-m2').innerHTML = 'Mother: X<sup>t</sup>';
+
+      const c11 = document.getElementById('c11');
+      c11.className = 'cell-tuskless';
+      c11.innerHTML = '<span class="geno">X<sup>T</sup>X<sup>t</sup></span><span class="pheno">Tuskless Female (Survives)</span>';
+
+      const c12 = document.getElementById('c12');
+      c12.className = 'cell-lethal';
+      c12.innerHTML = '<span class="geno">X<sup>T</sup>Y</span><span class="pheno">Male Lethal (Dies Before Birth)</span>';
+
+      document.getElementById('stat-dau').textContent = '50% (1 of 2 females)';
+      document.getElementById('stat-son').textContent = '0% (0 of 1 surviving male)';
+      document.getElementById('stat-ratio').textContent = '2 Females : 1 Male (67% Female)';
+      document.getElementById('stat-loss').textContent = '25% overall (50% of male embryos)';
+      document.getElementById('cross-note').innerHTML = '<strong>Key Pattern:</strong> Half of surviving daughters inherit <strong>X<sup>T</sup></strong> and are tuskless, while all surviving sons inherit <strong>X<sup>t</sup></strong> and grow normal tusks.';
+    } else {
+      document.getElementById('gamete-m1').innerHTML = 'Mother: X<sup>t</sup>';
+      document.getElementById('gamete-m2').innerHTML = 'Mother: X<sup>t</sup>';
+
+      const c11 = document.getElementById('c11');
+      c11.className = 'cell-tusked';
+      c11.innerHTML = '<span class="geno">X<sup>t</sup>X<sup>t</sup></span><span class="pheno">Tusked Female (Survives)</span>';
+
+      const c12 = document.getElementById('c12');
+      c12.className = 'cell-tusked';
+      c12.innerHTML = '<span class="geno">X<sup>t</sup>Y</span><span class="pheno">Tusked Male (Survives)</span>';
+
+      document.getElementById('stat-dau').textContent = '0% (0 of 2 females)';
+      document.getElementById('stat-son').textContent = '0% (0 of 2 males)';
+      document.getElementById('stat-ratio').textContent = '1 Female : 1 Male (50% Female)';
+      document.getElementById('stat-loss').textContent = '0% (All 4 outcomes survive)';
+      document.getElementById('cross-note').innerHTML = '<strong>Key Pattern:</strong> Neither parent carries the dominant <strong>X<sup>T</sup></strong> allele, so 100% of sons and daughters grow normal tusks.';
+    }
+  }
+
+  const eraData = {
+    '1972': {
+      fem: '18.5%', femW: 18.5,
+      male: '0.0%', maleW: 0,
+      pop: '~2,500 elephants (Baseline)', popW: 100, popColor: '#15803d',
+      poach: 'Minimal (Pre-war baseline)',
+      sex: '1.1 Females : 1 Male',
+      note: '<strong>1972 Pre-War Herd:</strong> Before the civil war, <strong>81.5%</strong> of adult females had tusks and <strong>18.5%</strong> were tuskless across a herd of roughly 2,500 elephants.'
+    },
+    '1992': {
+      fem: '51.0%', femW: 51,
+      male: '0.0%', maleW: 0,
+      pop: '~250 elephants (90% killed)', popW: 10, popColor: '#dc2626',
+      poach: 'Extreme (90% herd loss)',
+      sex: '3.2 Females : 1 Male',
+      note: '<strong>1992 End of Civil War:</strong> Following heavy ivory poaching that reduced the total herd by 90%, <strong>51.0%</strong> of surviving adult females were tuskless, while <strong>0.0%</strong> of adult males were tuskless.'
+    },
+    '2018': {
+      fem: '33.0% (post-war daughters)', femW: 33,
+      male: '0.0%', maleW: 0,
+      pop: '~800+ elephants (Rebuilding)', popW: 34, popColor: '#0284c7',
+      poach: 'Protected (Anti-poaching patrols)',
+      sex: '1.7 Females : 1 Male',
+      note: '<strong>2018 Post-War Recovery:</strong> Twenty-six years after ivory poaching stopped, the herd rebounded to over 800 elephants and <strong>33.0%</strong> of new post-war daughters were born tuskless.'
+    }
+  };
+
+  function setEra(yr) {
+    ['1972', '1992', '2018'].forEach(y => {
+      document.getElementById('era-' + y).classList.toggle('active', y === yr);
+    });
+    const d = eraData[yr];
+    document.getElementById('era-fem').textContent = d.fem;
+    document.getElementById('bar-fem').style.width = d.femW + '%';
+    document.getElementById('era-male').textContent = d.male;
+    document.getElementById('bar-male').style.width = d.maleW + '%';
+    document.getElementById('era-pop').textContent = d.pop;
+    const popBar = document.getElementById('bar-pop');
+    popBar.style.width = d.popW + '%';
+    popBar.style.background = d.popColor;
+    document.getElementById('era-poach').textContent = d.poach;
+    document.getElementById('era-sex').textContent = d.sex;
+    document.getElementById('era-note').innerHTML = d.note;
+  }
+</script>
+</body>
+</html>
